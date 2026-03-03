@@ -1,0 +1,62 @@
+"use client";
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/Card";
+import { Logo } from "@/components/layout/Logo";
+import Link from "next/link";
+
+export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    try {
+      const { signIn } = await import("next-auth/react");
+      const result = await signIn("credentials", { email, password, redirect: false });
+      if (result?.error) setError("Invalid email or password");
+      else window.location.href = "/dashboard";
+    } catch {
+      setError("Something went wrong");
+    }
+    setLoading(false);
+  };
+
+  const handleGoogle = async () => {
+    const { signIn } = await import("next-auth/react");
+    signIn("google", { callbackUrl: "/dashboard" });
+  };
+
+  return (
+    <Card className="w-full max-w-md">
+      <CardHeader className="text-center">
+        <div className="flex justify-center mb-4"><Logo /></div>
+        <h1 className="font-serif text-2xl text-charcoal">Welcome Back</h1>
+        <p className="text-sm text-muted">Sign in to your account</p>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>}
+          <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in..." : "Sign In"}</Button>
+        </form>
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+          <div className="relative flex justify-center"><span className="bg-white px-4 text-sm text-muted">or</span></div>
+        </div>
+        <Button variant="outline" className="w-full" onClick={handleGoogle}>
+          Continue with Google
+        </Button>
+      </CardContent>
+      <CardFooter className="justify-center">
+        <p className="text-sm text-muted">Don&apos;t have an account? <Link href="/register" className="text-leaf hover:underline">Sign up</Link></p>
+      </CardFooter>
+    </Card>
+  );
+}
