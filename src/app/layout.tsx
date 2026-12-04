@@ -7,8 +7,8 @@ const dmSerifDisplay = DM_Serif_Display({ variable: "--font-dm-serif-display", s
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
-  description: siteConfig.description,
+  title: { default: "Vivo — Discover Valle de Bravo", template: `%s | Vivo` },
+  description: "Discover the people, places, events and organisations that make Valle de Bravo alive.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
